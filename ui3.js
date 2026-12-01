@@ -346,6 +346,7 @@ A.dismiss = () => { U.toasts = []; U.render(); };
 U.render = () => {
   const s = U.S; const app = document.getElementById('app'); let html; J.aboutSeed = s.seed;
   document.body.className = 'bg-' + (s.custom.bg || 'board') + (U.view === 'report' && s.started ? ' print-report' : '') + (U.view === 'done' && s.finalDone ? ' print-pass' : '');
+  document.body.style.setProperty('--acc', U.letterColor());
   if (U.view === 'teacher') html = U.teacher();
   else if (U.view === 'privacy') html = U.privacy();
   else if (!s.started) html = U.welcome();

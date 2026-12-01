@@ -37,9 +37,22 @@ J.TRIPS = TRIPS;
     if (ferry) { t.acts = t.acts.filter((a) => a !== ferry); t.must.unshift({ id: 'mferry', name: 'Ferry Athens ↔ islands', price: ferry.price, unit: ferry.unit, cur: t.cur, sym: t.sym, qty: 4, qlabel: ferry.qlabel, usd: ferry.usd, flag: '', src: ferry.src }); }
     t.lodging.forEach((l) => {
       if (/per person rate shown per cabin night/i.test(l.fees)) l.fees = 'Cabin for 2, per night · tours included';
-      const nf = (v) => { const n = Number(String(v).replace(/,/g, '')); return isNaN(n) ? v : (n % 1 ? n.toFixed(2) : n.toLocaleString('en-US')); };
+      const nf = (v) => { const n = Number(String(v).replace(/[,$]/g, '')); return isNaN(n) ? v : (n % 1 ? n.toFixed(2) : n.toLocaleString('en-US')); };
       l.lines.forEach((x) => { if (typeof x[1] === 'string') { x[1] = x[1].replace(/^(\d+\.\d)(?=\s)/, '$10'); if (/^one time$/i.test(x[1])) x[1] = l.sym + nf(x[2]) + ', one time'; } });
       if (/^Cook makes breakfast$/i.test(l.tradeoff || '')) l.tradeoff = 'A cook comes with the villa (you still pay for food)';
+      if (l.cur !== 'USD' && !t.cruise) { // book in dollars: every line is converted to dollars; the local total is what Check 3 asks for
+        const fx = l.fx; const rr = (x) => Math.round(Number((x * 100).toFixed(6))) / 100; const usd = (v) => rr(v * fx);
+        const first = (v) => Number(String(v).replace(/[^0-9.,]/g, ' ').trim().split(/\s+/)[0].replace(/,/g, ''));
+        const out = []; let run = 0; let room = 0;
+        l.lines.forEach((x, i) => { const v = String(x[1]); let txt; let amt;
+          if (/%/.test(v)) { const pct = first(v); const base = /of room/i.test(v) ? room : run; amt = rr(base * pct / 100); txt = v; }
+          else if (/one time/i.test(v)) { amt = usd(x[2]); txt = '$' + amt.toFixed(2) + ', one time'; }
+          else { const m = v.match(/^\D*([\d.,]+)\s*×\s*(.*)$/); const u = usd(first(m ? m[1] : v)); const mult = (m ? m[2] : '').match(/\d+/g) || []; amt = rr(mult.reduce((a2, k) => a2 * Number(k), u)); txt = '$' + u.toFixed(2) + ' × ' + (m ? m[2] : '1'); }
+          if (i === 0) room = amt; run = rr(run + amt); out.push([x[0], txt, amt]); });
+        const places = t.whole ? 0 : 2; const loc = Number((run / fx).toFixed(places));
+        l.native = { cur: l.cur, sym: l.sym, fx, whole: !!t.whole, total: loc, nightly: l.nightly };
+        l.lines = out; l.total = run; l.usd = run; l.nightly = usd(l.nightly); l.cur = 'USD'; l.sym = '$';
+      }
       const parts = l.lines.slice(1).map((x) => {
         const n = x[0]; const v = x[1];
         if (/% of/.test(v)) return n + ' ' + v.split(' of')[0];

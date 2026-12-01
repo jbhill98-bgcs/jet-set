@@ -88,10 +88,81 @@ U.home = () => {
 };
 U.statusBar = (xp) => '<div class="sbar"><div class="sfill" style="width:' + Math.min(100, xp / 10) + '%"></div>' + [[60, 'BRONZE'], [75, 'SILVER'], [90, 'GOLD'], [97.5, 'PLAT']].map((m, i) => '<span class="smark" style="left:' + m[0] + '%"></span><span class="slab' + (i % 2 ? ' up' : '') + '" style="left:' + m[0] + '%">' + m[1] + '</span>').join('') + '</div>';
 const BUDDIES = { bear: ['#8B5A2B', '#D9A066'], fox: ['#D9622B', '#F5E6D3'], panda: ['#222', '#F5F5F5'], frog: ['#3E8E41', '#B5E3A8'], lion: ['#C98A1B', '#F3D27A'], penguin: ['#1F2A44', '#F5F5F5'] };
+/* ---------- color-coded type icons (stays, travel, activities, meals) ---------- */
+const IG = {
+  building: '<rect x="5" y="3" width="14" height="18" rx="1"/><g fill="CC"><rect x="8" y="6" width="2.5" height="2.5"/><rect x="13.5" y="6" width="2.5" height="2.5"/><rect x="8" y="11" width="2.5" height="2.5"/><rect x="13.5" y="11" width="2.5" height="2.5"/><rect x="10.5" y="16" width="3" height="5"/></g>',
+  star: '<path d="M12 2l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 15.5 6.6 18.5l1.2-6L3.3 8.3l6.1-.7z"/>',
+  house: '<path d="M3 11L12 3l9 8v10H3z"/><rect x="10" y="14" width="4" height="7" fill="CC"/>',
+  motel: '<rect x="3" y="10" width="18" height="11" rx="1"/><rect x="5" y="3" width="9" height="5" rx="1"/><rect x="9" y="8" width="1.6" height="2"/><g fill="CC"><rect x="6" y="13" width="3" height="3"/><rect x="11" y="13" width="3" height="3"/><rect x="16" y="13" width="3" height="3"/></g>',
+  bunk: '<rect x="3" y="4" width="2" height="17"/><rect x="19" y="4" width="2" height="17"/><rect x="5" y="8" width="14" height="3" rx="1"/><rect x="5" y="16" width="14" height="3" rx="1"/><circle cx="8" cy="6.5" r="1.6"/><circle cx="8" cy="14.5" r="1.6"/>',
+  tent: '<path d="M12 3L2 20h20z"/><path d="M12 9l-4 11h8z" fill="CC"/>',
+  ship: '<path d="M3 14h18l-3 6H6z"/><rect x="6" y="8" width="12" height="5" rx="1"/><rect x="10" y="3" width="4" height="5"/><g fill="CC"><circle cx="9" cy="10.5" r="1"/><circle cx="12" cy="10.5" r="1"/><circle cx="15" cy="10.5" r="1"/></g>',
+  plane: '<path d="M21 15v-2l-8-5V3.5a1.5 1.5 0 00-3 0V8l-8 5v2l8-2.5V18l-2 1.5V21l3.5-1 3.5 1v-1.5L13 18v-5.5z"/>',
+  car: '<path d="M5 11l2-5h10l2 5h1v6h-2v2h-3v-2H9v2H6v-2H4v-6z"/><g fill="CC"><path d="M8 7.5h8l1.2 3.5H6.8z"/><circle cx="7.5" cy="14" r="1.3"/><circle cx="16.5" cy="14" r="1.3"/></g>',
+  bus: '<rect x="4" y="3" width="16" height="15" rx="3"/><g fill="CC"><rect x="6" y="6" width="12" height="5" rx="1"/><circle cx="8" cy="15" r="1.3"/><circle cx="16" cy="15" r="1.3"/></g><rect x="6" y="18" width="3" height="3"/><rect x="15" y="18" width="3" height="3"/>',
+  coaster: '<path d="M2 20c3-10 6-14 9-6s5 6 11-8" stroke="#fff" stroke-width="2.6" fill="none"/><rect x="15" y="4" width="5" height="4" rx="1"/>',
+  ball: '<circle cx="12" cy="12" r="9"/><path d="M5 7c3 2 3 8 0 10M19 7c-3 2-3 8 0 10" stroke="CC" stroke-width="1.6" fill="none"/>',
+  wave: '<path d="M2 15c3-3 5-3 8 0s5 3 8 0 3-2 4-2v6H2z"/><path d="M8 11l3-7 3 7z"/>',
+  tree: '<path d="M12 2l6 9h-3l4 6H5l4-6H6z"/><rect x="11" y="17" width="2" height="5"/>',
+  paw: '<ellipse cx="12" cy="16" rx="5" ry="4.2"/><circle cx="6" cy="10" r="2.2"/><circle cx="18" cy="10" r="2.2"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="14.5" cy="6" r="2.2"/>',
+  column: '<path d="M3 8l9-5 9 5z"/><rect x="5" y="9" width="2.5" height="9"/><rect x="10.75" y="9" width="2.5" height="9"/><rect x="16.5" y="9" width="2.5" height="9"/><rect x="3" y="19" width="18" height="2.5"/>',
+  ticket: '<path d="M3 7h18v3a2 2 0 000 4v3H3v-3a2 2 0 000-4z"/><path d="M12 9l1 2.2 2.4.3-1.8 1.6.5 2.4L12 14.3l-2.1 1.2.5-2.4-1.8-1.6 2.4-.3z" fill="CC"/>',
+  fork: '<path d="M7 2v7a2 2 0 002 2v11h2V11a2 2 0 002-2V2h-1.5v6h-1V2H9v6H8V2zM16 2c2 1 3 4 3 7h-2v13h-2V2z"/>',
+  camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><rect x="8" y="4" width="8" height="4" rx="1"/><circle cx="12" cy="13.5" r="4" fill="CC"/><circle cx="12" cy="13.5" r="2.2"/>',
+  cup: '<path d="M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M17 10h2a2 2 0 010 4h-2" stroke="#fff" stroke-width="2" fill="none"/><path d="M8 2c-1 2 1 3 0 5M12 2c-1 2 1 3 0 5" stroke="#fff" stroke-width="1.6" fill="none"/>',
+  burger: '<path d="M3 10a9 6 0 0118 0z"/><rect x="3" y="12" width="18" height="2.5" rx="1"/><path d="M3 16.5h18v1a3 3 0 01-3 3H6a3 3 0 01-3-3z"/>',
+  plate: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5" fill="CC"/><circle cx="12" cy="12" r="3.5"/>',
+  cloche: '<path d="M3 17a9 9 0 0118 0z"/><rect x="2" y="17.5" width="20" height="2.5" rx="1"/><circle cx="12" cy="6.5" r="1.6"/>',
+  pot: '<rect x="4" y="9" width="16" height="10" rx="3"/><rect x="2" y="10" width="3" height="2"/><rect x="19" y="10" width="3" height="2"/><rect x="7" y="6" width="10" height="2.5" rx="1"/>',
+  all: '<path d="M4 12l5 5L20 6" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  passport: '<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="10" r="3.6" fill="none" stroke="CC" stroke-width="1.5"/><path d="M8.4 10h7.2M12 6.4v7.2" stroke="CC" stroke-width="1.2"/><rect x="8" y="16" width="8" height="1.6" fill="CC"/>',
+  gift: '<rect x="3" y="9" width="18" height="4" rx="1"/><rect x="5" y="13" width="14" height="8" rx="1"/><rect x="11" y="9" width="2" height="12" fill="CC"/><path d="M12 9c-2-4-6-5-6-2s4 2 6 2c2 0 6 1 6-2s-4-2-6 2z"/>',
+  plus: '<path d="M12 4v16M4 12h16" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3" stroke="#fff" stroke-width="2.4" fill="none"/>'
+};
+const ICON_SET = {
+  stay: { Hotel: ['#1F4E8C', 'building', 'Hotel'], Motel: ['#0E7C86', 'motel', 'Motel'], Rental: ['#D9622B', 'house', 'Rental'], Luxury: ['#7B3FA0', 'star', 'Luxury'], Hostel: ['#C2413A', 'bunk', 'Hostel'], Campground: ['#2F7A4A', 'tent', 'Campground'], Interior: ['#12375E', 'ship', 'Cruise cabin'], Oceanview: ['#12375E', 'ship', 'Cruise cabin'], Balcony: ['#12375E', 'ship', 'Cruise cabin'], Suite: ['#12375E', 'ship', 'Cruise cabin'] },
+  go: { budget: ['#E8742A', 'plane', 'Budget airline'], economy: ['#1F4E8C', 'plane', 'Major airline'], first: ['#7B3FA0', 'plane', 'First class'], Drive: ['#2F7A4A', 'car', 'Drive'], Bus: ['#0E7C86', 'bus', 'Bus'] },
+  act: { thrill: ['#D6336C', 'coaster', 'Thrill'], sports: ['#1F4E8C', 'ball', 'Sports'], water: ['#1C8ACB', 'wave', 'On the water'], animals: ['#B5651D', 'paw', 'Animals'], nature: ['#2F7A4A', 'tree', 'Outdoors'], history: ['#7A5C2E', 'column', 'Landmarks & museums'], ride: ['#0E7C86', 'bus', 'Tours & rides'], show: ['#7B3FA0', 'ticket', 'Shows & classes'], food: ['#D9622B', 'fork', 'Food'], sights: ['#5C564B', 'camera', 'Sights'] },
+  misc: { required: ['#5C564B', 'passport', 'Required'], optional: ['#1F4E8C', 'plus', 'Add-on'], souvenir: ['#D6336C', 'gift', 'Souvenirs'], freeze: ['#C98A00', 'lock', 'Price freeze'] },
+  meal: { bfast: ['#C98A00', 'cup', 'Breakfast'], quick: ['#E8742A', 'burger', 'Quick bite'], sit: ['#1F4E8C', 'plate', 'Sit-down'], fancy: ['#7B3FA0', 'cloche', 'Fancy'], cook: ['#2F7A4A', 'pot', 'Cook'], inc: ['#0E7C86', 'all', 'Included'] }
+};
+U.actKind = (name) => { const n = name.toLowerCase();
+  if (/aquarium|zoo|wildlife|safari|gator|deer|wolf|horse|whale|dolphin|elephant|turtle|penguin|bird|koala|giraffe|tortoise|sea lion|sled-dog|ocean park|coral world/.test(n)) return 'animals';
+  if (/\bgame\b|stadium|fenway|ballpark|arena|bleacher|match\b/.test(n)) return 'sports';
+  if (/theme park|water ?park|coaster|raft|zip|parasail|glid|ledge|jet boat|magic kingdom|universal|epic universe|six flags|dollywood|olympus|disneyland|xcaret|bungy|bungee|sky ?dive|go-?kart|mini golf|thrill|bridgeclimb|rock-climbing|rides wristband|atv/.test(n)) return 'thrill';
+  if (/show|musical|music night|broadway|opry|concert|theat|jazz|cabaret|flamenco|luau|performance|class\b|lesson|workshop|hanbok|tailored|studio tour|movie set/.test(n)) return 'show';
+  if (/cooking|food|tasting|market|chocolate|cheese|wine|street food|cafe|limoncello|guinness|picnic/.test(n)) return 'food';
+  if (/museum|memorial|monument|fort\b|lighthouse|castle|palace|temple|shrine|cathedral|church|abbey|freedom trail|statue|vernon|hall of fame|parthenon|ruins|histor|tower|acropolis|colosseum|pyramid|mission|spy|space center|library|observatory|academy|research station|opera house|fountain|needle|eye\b|skytree|sagrada|alhambra|machu picchu|chichén|kells|pompeii|guard|auditorium|empire state|dam\b|street art|teamlab|redeemer|morro|village|barns|parasol|belém|frank house/.test(n)) return 'history';
+  if (/boat|cruise|ferry|kayak|snorkel|scuba|dive|swim|beach|maid of the mist|duck|sail|canoe|paddle|catamaran|lagoon|surf|tubing|float|wading/.test(n)) return 'water';
+  if (/tour|ride|train|railway|rail pass|tram|cable car|wheel|drive|shuttle|jeep|bus\b|gondola|flightseeing|vespa|mule|streetcar|pier|highway|road\b|day trip|port|reservation|entry/.test(n)) return 'ride';
+  if (/hike|trail|national park|falls|dune|garden|bike|cove|mountain|sunrise|canyon|park|entrance|forest|volcano|glacier|geyser|lake|valley|island|cave|walk|grove|stargaz|camp|woods|cliffs|terraces|tulips|viewpoint|waterfall/.test(n)) return 'nature';
+  return 'sights'; };
+U.icoOf = (set, key) => (ICON_SET[set] && ICON_SET[set][key]) || ['#5C564B', 'camera', ''];
+U.icon = (set, key, size) => { const x = U.icoOf(set, key); const z = size || 26;
+  return '<span class="ico" style="background:' + x[0] + ';width:' + z + 'px;height:' + z + 'px" title="' + x[2] + '"><svg viewBox="0 0 24 24" width="' + Math.round(z * 0.7) + '" height="' + Math.round(z * 0.7) + '" fill="#fff" aria-hidden="true">' + IG[x[1]].replace(/CC/g, x[0]) + '</svg></span>'; };
+U.lineIcon = (s, l) => { const t = J.trip(s);
+  if (l.step === 'travel') { if (/freeze/i.test(l.item)) return U.icon('misc', 'freeze', 22); const o = J.opt(s); return U.icon('go', o.mode === 'Fly' ? U.fareKey(o.fares[s.travel.fare || 0].airline) : o.mode, 22); }
+  if (l.step === 'lodging') { const lg = J.lodge(s); return U.icon('stay', lg ? lg.kind : 'Hotel', 22); }
+  if (l.step === 'acts') return U.icon('act', U.actKind(l.item), 22);
+  if (l.step === 'food') return U.icon('meal', /snack/i.test(l.item) ? 'bfast' : 'sit', 22);
+  if (/^Required/.test(l.item)) return U.icon('misc', 'required', 22);
+  if (/^Souvenir/.test(l.item)) return U.icon('misc', 'souvenir', 22);
+  return U.icon('misc', 'optional', 22); };
+U.fareKey = (airline) => /first/i.test(airline) ? 'first' : (/major/i.test(airline) ? 'economy' : 'budget');
 U.buddySvg = (k, size) => {
   const sz = size || 64; if (!k) return '<span class="buddy none" style="width:' + sz + 'px;height:' + sz + 'px">?</span>';
-  const c = BUDDIES[k];
-  return '<svg class="buddy" width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" role="img" aria-label="' + k + '"><circle cx="16" cy="14" r="9" fill="' + c[0] + '"/><circle cx="48" cy="14" r="9" fill="' + c[0] + '"/><circle cx="32" cy="34" r="24" fill="' + c[0] + '"/><ellipse cx="32" cy="42" rx="14" ry="11" fill="' + c[1] + '"/><circle cx="23" cy="30" r="3.5" fill="#141414"/><circle cx="41" cy="30" r="3.5" fill="#141414"/><ellipse cx="32" cy="38" rx="4" ry="3" fill="#141414"/><path d="M26 45 Q32 50 38 45" stroke="#141414" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
+  const K = '#141414'; const eye = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 3.4) + '" fill="' + K + '"/><circle cx="' + (x + 1) + '" cy="' + (y - 1) + '" r="1" fill="#fff"/>';
+  const smile = (y) => '<path d="M27 ' + y + ' Q32 ' + (y + 5) + ' 37 ' + y + '" stroke="' + K + '" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  const A = {
+    bear: '<circle cx="15" cy="15" r="9" fill="#8B5A2B"/><circle cx="49" cy="15" r="9" fill="#8B5A2B"/><circle cx="15" cy="15" r="4.5" fill="#D9A066"/><circle cx="49" cy="15" r="4.5" fill="#D9A066"/><circle cx="32" cy="35" r="23" fill="#8B5A2B"/><ellipse cx="32" cy="43" rx="12" ry="9.5" fill="#D9A066"/>' + eye(23, 31) + eye(41, 31) + '<ellipse cx="32" cy="39" rx="4.2" ry="3" fill="' + K + '"/>' + smile(44),
+    fox: '<path d="M8 6 L24 20 L12 30 Z" fill="#E8742A"/><path d="M56 6 L40 20 L52 30 Z" fill="#E8742A"/><path d="M11 11 L20 20 L14 25 Z" fill="#3A2416"/><path d="M53 11 L44 20 L50 25 Z" fill="#3A2416"/><path d="M8 26 Q32 6 56 26 Q58 46 32 60 Q6 46 8 26 Z" fill="#E8742A"/><path d="M14 38 Q24 44 32 60 Q40 44 50 38 Q42 48 32 50 Q22 48 14 38 Z" fill="#FFF4E6"/>' + eye(23, 33, 3) + eye(41, 33, 3) + '<ellipse cx="32" cy="50" rx="3.6" ry="2.6" fill="' + K + '"/>',
+    panda: '<circle cx="14" cy="14" r="9" fill="' + K + '"/><circle cx="50" cy="14" r="9" fill="' + K + '"/><circle cx="32" cy="35" r="23" fill="#FAFAF7" stroke="#D8D8D2" stroke-width="1.5"/><ellipse cx="22" cy="32" rx="6.5" ry="8" fill="' + K + '" transform="rotate(-25 22 32)"/><ellipse cx="42" cy="32" rx="6.5" ry="8" fill="' + K + '" transform="rotate(25 42 32)"/><circle cx="22" cy="31" r="2.6" fill="#fff"/><circle cx="42" cy="31" r="2.6" fill="#fff"/><ellipse cx="32" cy="41" rx="4" ry="2.8" fill="' + K + '"/>' + smile(45) + '<circle cx="18" cy="44" r="3" fill="#F6B5C1" opacity=".7"/><circle cx="46" cy="44" r="3" fill="#F6B5C1" opacity=".7"/>',
+    frog: '<circle cx="19" cy="17" r="11" fill="#4FB447"/><circle cx="45" cy="17" r="11" fill="#4FB447"/><circle cx="19" cy="17" r="7" fill="#fff"/><circle cx="45" cy="17" r="7" fill="#fff"/><circle cx="20" cy="18" r="3.8" fill="' + K + '"/><circle cx="44" cy="18" r="3.8" fill="' + K + '"/><ellipse cx="32" cy="40" rx="27" ry="19" fill="#4FB447"/><ellipse cx="32" cy="46" rx="18" ry="10" fill="#B9E58C"/><path d="M14 38 Q32 52 50 38" stroke="' + K + '" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="12" cy="44" r="3.4" fill="#F59AA7" opacity=".8"/><circle cx="52" cy="44" r="3.4" fill="#F59AA7" opacity=".8"/>',
+    lion: '<g fill="#B5651D">' + Array.from({ length: 14 }, (_, i) => { const a = i / 14 * Math.PI * 2; return '<circle cx="' + (32 + Math.cos(a) * 21).toFixed(1) + '" cy="' + (34 + Math.sin(a) * 21).toFixed(1) + '" r="9"/>'; }).join('') + '</g><circle cx="32" cy="34" r="19" fill="#F2B544"/><circle cx="18" cy="19" r="5" fill="#F2B544"/><circle cx="46" cy="19" r="5" fill="#F2B544"/><ellipse cx="32" cy="42" rx="10" ry="7.5" fill="#FFE2A3"/>' + eye(25, 31, 3) + eye(39, 31, 3) + '<path d="M28 37 L36 37 L32 41 Z" fill="#7A3B12"/>' + smile(44),
+    penguin: '<ellipse cx="32" cy="34" rx="25" ry="27" fill="#1F2A3A"/><path d="M14 32 Q14 18 25 17 Q32 22 39 17 Q50 18 50 32 Q50 56 32 58 Q14 56 14 32 Z" fill="#fff"/>' + eye(25, 28, 3.2) + eye(39, 28, 3.2) + '<path d="M26 35 L38 35 L32 43 Z" fill="#F59E0B"/><circle cx="19" cy="38" r="3" fill="#F6B5C1" opacity=".75"/><circle cx="45" cy="38" r="3" fill="#F6B5C1" opacity=".75"/>'
+  };
+  return '<svg class="buddy" width="' + sz + '" height="' + sz + '" viewBox="0 0 64 64" role="img" aria-label="' + k + '">' + (A[k] || A.bear) + '</svg>';
 };
 U.suitcaseSvg = (k) => {
   const col = { red: '#C0392B', teal: '#138D90', purple: '#6C3FA0', holo: 'url(#holo)' }[k] || '#555';
@@ -103,11 +174,11 @@ U.customizer = () => {
     return '<button type="button" class="sw' + (c[group] === key ? ' on' : '') + '" data-a="custom" data-arg="' + group + ':' + key + '"' + (ok ? '' : ' disabled title="Locked"') + '>' + (swatch || '') + '<span>' + (ok ? '' : '<span class="lk">' + ART.icon.lock + '</span>') + label + '</span></button>';
   };
   const lt = (k) => '<span class="chip" style="background:#232323;color:' + LETTER[k] + '">A</span>';
-  return '<div class="czg"><div class="czl">Board letters</div>' + opt('letters', 'amber', 'Amber', null, lt('amber')) + opt('letters', 'green', 'Green', 'letters1', lt('green')) + opt('letters', 'white', 'Chalk', 'white', lt('white')) + opt('letters', 'blue', 'Blue', 'blue', lt('blue')) +
+  return '<div class="czg"><div class="czl">Theme color <span class="mut sm">(board letters + buttons)</span></div>' + opt('letters', 'amber', 'Amber', null, lt('amber')) + opt('letters', 'green', 'Green', 'letters1', lt('green')) + opt('letters', 'white', 'Chalk', 'white', lt('white')) + opt('letters', 'blue', 'Blue', 'blue', lt('blue')) +
     (J.unlocked(s, 'rare') ? '<label class="tog"><input type="checkbox" data-in="anim"' + (c.anim ? ' checked' : '') + '> Animated flaps</label>' : '') + '</div>' +
     '<div class="czg"><div class="czl">Travel buddy</div>' + ['bear', 'fox', 'panda', 'frog'].map((b) => opt('buddy', b, b[0].toUpperCase() + b.slice(1), 'buddy', U.buddySvg(b, 34))).join('') + ['lion', 'penguin'].map((b) => opt('buddy', b, b[0].toUpperCase() + b.slice(1), 'blue', U.buddySvg(b, 34))).join('') + '</div>' +
     '<div class="czg"><div class="czl">Suitcase</div>' + ['red', 'teal', 'purple'].map((k) => opt('suitcase', k, k[0].toUpperCase() + k.slice(1), 'stk1', U.suitcaseSvg(k))).join('') + opt('suitcase', 'holo', 'Holographic', 'rare', U.suitcaseSvg('holo')) + '</div>' +
-    '<div class="czg"><div class="czl">Background</div>' + opt('bg', 'board', 'Board', null) + opt('bg', 'sunset', 'Sunset', 'stk3') + opt('bg', 'palms', 'Palms', 'stk3') + opt('bg', 'night', 'Night sky', 'bg2') + '</div>' +
+    '<div class="czg"><div class="czl">Background</div>' + opt('bg', 'board', 'Board', null, '<span class="bgsw bg-board"></span>') + opt('bg', 'sunset', 'Sunset', 'stk3', '<span class="bgsw bg-sunset"></span>') + opt('bg', 'palms', 'Palms', 'stk3', '<span class="bgsw bg-palms"></span>') + opt('bg', 'night', 'Night sky', 'bg2', '<span class="bgsw bg-night"></span>') + '</div>' +
     '<div class="czg"><div class="czl">Boarding pass</div>' + opt('pass', 'classic', 'Classic') + opt('pass', 'retro', 'Retro', 'stk2') + opt('pass', 'mint', 'Mint', 'stk2') + opt('pass', 'gold', 'Gold edge', 'goldpass') + '</div>';
 };
 
@@ -192,7 +263,7 @@ U.pick = () => {
 /* step tabs within My Trip */
 U.stepTabs = (cur) => {
   const s = U.S; const p = J.plan(s.settings.days);
-  return '<nav class="steps" aria-label="Trip steps">' + p.map((d, i) => '<span class="sday">D' + (i + 1) + '</span>' + d.map((st) => {
+  return '<nav class="steps" aria-label="Trip steps">' + p.map((d, i) => '<span class="sday">GATE ' + (i + 1) + '</span>' + d.map((st) => {
     const open = J.stepOpen(s, st); const done = s.steps[st];
     return '<a href="#trip/' + st + '" class="stp' + (st === cur ? ' on' : '') + (done ? ' done' : '') + (open ? '' : ' off') + '" ' + (open ? 'data-a="openStep" data-arg="' + st + '"' : 'aria-disabled="true"') + '>' + (done ? '✓ ' : '') + J.STEP_NAMES[st] + '</a>';
   }).join('')).join('') + '</nav>';
