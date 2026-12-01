@@ -1,4 +1,4 @@
-/* Jet Set part codes: one short code per closed part. Together they rebuild a student's trip. */
+/* Jet Set gate codes: one short code per closed gate. Together they rebuild a student's trip. */
 (function () {
 'use strict';
 const J = window.JS; const U = window.UI;
@@ -77,7 +77,7 @@ const R = {
 // sp < last: day sp · sp === last: last day through the food plan · sp === last + 1: the rest of the trip
 U.spSteps = (days, sp) => { const p = J.plan(days); const last = p.length - 1; if (sp < last) return p[sp]; const L = p[last]; const f = L.indexOf('food'); return sp === last ? L.slice(0, f + 1) : L.slice(f + 1); };
 U.spCount = (days) => J.plan(days).length + 1;
-U.spLabel = (days, sp) => { const last = J.plan(days).length - 1; return sp < last ? 'Part ' + (sp + 1) + ' code' : (sp === last ? 'Part ' + (last + 1) + ' meal-plan code' : 'Final code'); };
+U.spLabel = (days, sp) => { const last = J.plan(days).length - 1; return sp < last ? 'Gate ' + (sp + 1) + ' code' : (sp === last ? 'Gate ' + (last + 1) + ' meal-plan code' : 'Final code'); };
 U.spBits = (s, sp) => {
   const w = J.bitW(); const p = J.plan(s.settings.days); const last = p.length - 1;
   if (sp === 0) { w.w(s.seed & 0xFFFF, 16); w.w(s.settings.ch != null ? s.settings.ch : J.clsHash(s.settings.cls), 10); w.w(setBits(s.settings), 4); }
@@ -146,7 +146,7 @@ U.fromCodes = (txt, opts) => {
   st.seen.lvl = J.level(J.xp(st).total); const ss = J.status(J.xp(st).total); if (ss) st.seen.st = ss.k;
   return { st, sps: done, err: done ? err : (err || 'sum'), errCode, fixed: pr.codes.some((c) => c.fixed), classOk: !!known && known !== 'JETSET' && J.clsHash(o.cls || '') === ch, jetset: ch === J.clsHash('JETSET') };
 };
-U.progressTxt = (st) => st.finalDone ? 'Finished' : 'Part ' + (st.closedDays.length + 1) + ' of ' + J.plan(st.settings.days).length;
+U.progressTxt = (st) => st.finalDone ? 'Finished' : 'Gate ' + (st.closedDays.length + 1) + ' of ' + J.plan(st.settings.days).length;
 U.codeErrText = (res) => {
   if (!res.err) return '';
   const n = (res.errCode || 0) + 1; const nth = n === 1 ? '1st' : (n === 2 ? '2nd' : (n === 3 ? '3rd' : n + 'th'));

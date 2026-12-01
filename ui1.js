@@ -31,20 +31,20 @@ U.header = (title, kicker) => {
   const dots = p.flat().map((x) => '<span class="dot' + (s.steps[x] ? ' on' : '') + '" title="' + J.STEP_NAMES[x] + '"></span>').join('');
   return '<header class="hdr"><div class="hrow"><a href="#home" data-nav="home" class="logo">' + U.flaps('JET SET', 'sm') + '</a><nav aria-label="Main">' + nav + '</nav>' +
     '<div class="hstats"><span class="lvl">' + esc(lb.name.replace(' Flyer', '').toUpperCase()) + '</span><span class="xpw"><span class="xpt">' + lb.text + '</span><span class="bar"><span style="width:' + lb.pct + '%"></span></span></span>' +
-    '<span class="left" title="' + (pend ? 'LEFT* updates when you close out the part' : 'Money left (rounded)') + '">LEFT' + (pend ? '*' : '') + '</span>' + U.flaps(bal, 'xs', neg ? '#FF8A7A' : '#7CE38B') + '</div></div>' +
+    '<span class="left" title="' + (pend ? 'LEFT* updates when you close out the gate' : 'Money left (rounded)') + '">LEFT' + (pend ? '*' : '') + '</span>' + U.flaps(bal, 'xs', neg ? '#FF8A7A' : '#7CE38B') + '</div></div>' +
     (U.pendingLink && s.started ? '<div class="nocls">You opened a class link for <b>' + esc(U.pendingLink.cls) + '</b>, but this trip started without it. ' + U.btn('USE MY CLASS LINK', 'useLink', { cls: 'sm' }) + '</div>' : '') +
     (U.linkNote && s.started ? '<div class="nocls">' + esc(U.linkNote) + '</div>' : '') +
     (J.isDefaultClass(s.settings) && s.started && !U.pendingLink ? '<div class="nocls">No class link: you\'re in the practice class JETSET. Ask your teacher for your class link.</div>' : '') +
     '<div class="hrow2"><div><div class="kick am">' + esc(kicker || '') + '</div><div class="ttl">' + U.flaps(title, 'lg') + '</div></div><div class="dots" aria-label="' + done + ' of ' + total + ' steps done">' + dots + '</div></div></header>';
 };
-U.dayKick = (step) => { const s = U.S; const d = J.dayOf(s, step); return 'PART ' + (d + 1) + ' OF ' + s.settings.days + ' · ' + J.STEP_NAMES[step].toUpperCase(); };
+U.dayKick = (step) => { const s = U.S; const d = J.dayOf(s, step); return 'GATE ' + (d + 1) + ' OF ' + s.settings.days + ' · ' + J.STEP_NAMES[step].toUpperCase(); };
 
 /* ---------- welcome ---------- */
 U.welcome = () => {
   const s = U.S; const st = s.settings;
   return '<div class="welcome"><div class="wbox">' + U.flaps('JET SET', 'xl') +
     '<div class="wsub">A Real-World Vacation Simulation</div>' +
-    '<p class="wlead">Take a survey, scratch off your travel fund, then plan and book a 7-day trip for two, in 5 parts. Prices are based on real 2026 prices, and every dollar has to add up.</p>' +
+    '<p class="wlead">Take a survey, scratch off your travel fund, then plan and book a 7-day trip for two, through 5 gates. Prices are based on real 2026 prices, and every dollar has to add up.</p>' +
     '<label class="lab" for="nm">Your first name and last initial</label><input id="nm" class="inp" maxlength="24" value="' + esc(s.name) + '" data-in="name" autocomplete="off">' +
     '<div class="wset">' + (st.simple ? 'Simplified' : 'Standard') + (st.fixed ? ' · $5,000 budget' : '') + ' · class ' + esc(st.cls) + '</div>' +
     (U.linkNote ? '<div class="note warn">' + esc(U.linkNote) + '</div>' : '') +
@@ -60,26 +60,26 @@ U.home = () => {
   const rows = p.map((d, i) => d.map((step) => {
     const done = s.steps[step]; const open = J.stepOpen(s, step);
     const status = done ? '<span class="ok">BOOKED</span>' : (open ? '<span class="now">NOW BOARDING</span>' : '<span class="mut">LATER</span>');
-    return '<tr' + (open && !done ? ' class="hl"' : '') + '><td>PART ' + (i + 1) + '</td><td><a href="#trip/' + step + '" data-a="openStep" data-arg="' + step + '">' + J.STEP_NAMES[step].toUpperCase() + '</a></td><td>' + status + '</td></tr>';
-  }).join('') + (J.dayHasSpending(s, i) || i === 0 ? '<tr class="rc"><td>PART ' + (i + 1) + '</td><td><a href="#receipt/' + i + '" data-a="openReceipt" data-arg="' + i + '">' + (i === p.length - 1 ? 'FINAL RECEIPT' : 'RECEIPT CLOSEOUT') + '</a></td><td>' + (s.closedDays.includes(i) ? '<span class="ok">CLOSED</span>' : '<span class="mut">—</span>') + '</td></tr>' : '')).join('');
+    return '<tr' + (open && !done ? ' class="hl"' : '') + '><td>GATE ' + (i + 1) + '</td><td><a href="#trip/' + step + '" data-a="openStep" data-arg="' + step + '">' + J.STEP_NAMES[step].toUpperCase() + '</a></td><td>' + status + '</td></tr>';
+  }).join('') + (J.dayHasSpending(s, i) || i === 0 ? '<tr class="rc"><td>GATE ' + (i + 1) + '</td><td><a href="#receipt/' + i + '" data-a="openReceipt" data-arg="' + i + '">' + (i === p.length - 1 ? 'FINAL RECEIPT' : 'RECEIPT CLOSEOUT') + '</a></td><td>' + (s.closedDays.includes(i) ? '<span class="ok">CLOSED</span>' : '<span class="mut">—</span>') + '</td></tr>' : '')).join('');
   const nxt = J.nextStep(s);
-  const cta = s.finalDone ? U.btn('SEE MY TRIP SUMMARY', 'goDone', { cls: 'big' }) : (nxt && J.stepOpen(s, nxt) ? U.btn('CONTINUE: ' + J.STEP_NAMES[nxt].toUpperCase(), 'openStep', { cls: 'big', arg: nxt }) : U.btn('CLOSE OUT PART ' + (cur + 1), 'openReceipt', { cls: 'big', arg: cur }));
+  const cta = s.finalDone ? U.btn('SEE MY TRIP SUMMARY', 'goDone', { cls: 'big' }) : (nxt && J.stepOpen(s, nxt) ? U.btn('CONTINUE: ' + J.STEP_NAMES[nxt].toUpperCase(), 'openStep', { cls: 'big', arg: nxt }) : U.btn('CLOSE OUT GATE ' + (cur + 1), 'openReceipt', { cls: 'big', arg: cur }));
   const lastD = p.length - 1;
   const codes = U.codeList(s).map((x) => '<li><span class="mut sm">' + esc(x[0]) + '</span><br>' + x[1].map((c) => '<b class="pcode nowrap">' + J.chunkFmt(c) + '</b>').join('<br>') + '</li>').join('');
   const saveTxt = U.saveCodeTxt(s);
   const nst = J.nextStatus(xp.total);
   const badges = J.BADGES.map((b) => { const on = s.badges.includes(b.k); return '<div class="badge' + (on ? ' on' : '') + '" title="' + esc(b.d) + '"><svg class="pin" viewBox="0 0 100 104" width="52" height="54" aria-hidden="true">' + ART.uniq(ART.badges[b.k]) + '</svg><span>' + esc(b.name) + '</span><span class="bd">' + esc(b.d) + '</span></div>'; }).join('');
   const unl = J.UNLOCKS.map((u) => '<li class="' + (J.unlocked(s, u.k) ? 'on' : '') + '">' + (J.unlocked(s, u.k) ? '✓ ' : '<span class="lk">' + ART.icon.lock + '</span>') + esc(u.t) + '</li>').join('');
-  return U.header('MY TERMINAL', 'HI ' + s.name.toUpperCase() + ' · PART ' + (cur + 1) + ' OF ' + s.settings.days) +
+  return U.header('MY TERMINAL', 'HI ' + s.name.toUpperCase() + ' · GATE ' + (cur + 1) + ' OF ' + s.settings.days) +
     '<main class="wrap"><section class="main">' +
-    '<div class="board"><table><thead><tr><th>PART</th><th>STEP</th><th>STATUS</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="board"><table><thead><tr><th>GATE</th><th>STEP</th><th>STATUS</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
     '<div class="ctarow">' + cta + '</div>' +
     U.card(U.kick('Customize your terminal') + U.customizer(), 'cz') +
     '</section><aside class="side">' +
     U.card('<div class="buddyRow">' + U.buddySvg(s.custom.buddy) + '<div><div class="kick">Your status</div><div class="big2">' + (st ? st.name : 'No status yet') + '</div><div class="mut">' + xp.total + ' of 1,000 XP' + (nst ? ' · ' + nst.name.split(' ')[0] + ' at ' + nst.at : '') + '</div></div></div>' + U.statusBar(xp.total), 'dark') +
     U.card(U.kick('XP so far') + '<div class="rows">' + [['Steps', xp.steps, 400], ['Math checks', xp.checks, 360], ['Receipts', xp.closes, 120], ['Smart choices', xp.smart, 120]].map((r) => '<div><span>' + r[0] + '</span><b>' + r[1] + ' / ' + r[2] + '</b></div>').join('') + '</div>') +
-    (codes ? U.card(U.kick('My part codes') + '<ul class="codes daycodes">' + codes + '</ul><p class="mut sm">Each closed part gives one code, and the last part gives a meal-plan code and a final code. Every code is 24 letters and numbers. Write each one in your passport book. Together they bring your trip back on any Chromebook.</p><label class="lab" for="savecode">All my codes, to copy and turn in</label><textarea id="savecode" class="inp mono savearea" rows="' + Math.max(2, U.saveCode(s).length) + '" readonly>' + esc(saveTxt) + '</textarea>' + U.btn(U.saveCopied ? 'COPIED ✓' : 'COPY MY CODES', 'copySave', { cls: 'sm' }) + (s.finalDone && U.codesFor(s, p.length).length ? ' ' + U.btn('MY TRIP REPORT CARD', 'report', { cls: 'sm' }) : '')) : U.card(U.kick('My part codes') + '<p class="mut sm">Close out Part 1 to get your first part code.</p>')) +
-    U.card(U.kick('Long backup (optional)') + '<p class="mut sm">Your work saves on this Chromebook by itself, and your part codes bring it back anywhere. This longer code also keeps today\'s unfinished steps and your passport decorations.</p>' + U.btn(U.showBk ? 'HIDE LONG BACKUP' : 'SHOW LONG BACKUP', 'showBackup', { cls: 'sec' }) + (U.showBk ? '<textarea id="bkout" class="inp mono" rows="4" readonly>' + esc(U.bkText || 'Making your code…') + '</textarea>' + U.btn(U.bkCopied ? 'COPIED ✓' : 'COPY LONG BACKUP', 'copyBk', { cls: 'sm' }) : '') +
+    (codes ? U.card(U.kick('My gate codes') + '<ul class="codes daycodes">' + codes + '</ul><p class="mut sm">Each closed gate gives one code, and the last gate gives a meal-plan code and a final code. Every code is 24 letters and numbers. Write each one in your passport book. Together they bring your trip back on any Chromebook.</p><label class="lab" for="savecode">All my codes, to copy and turn in</label><textarea id="savecode" class="inp mono savearea" rows="' + Math.max(2, U.saveCode(s).length) + '" readonly>' + esc(saveTxt) + '</textarea>' + U.btn(U.saveCopied ? 'COPIED ✓' : 'COPY MY CODES', 'copySave', { cls: 'sm' }) + (s.finalDone && U.codesFor(s, p.length).length ? ' ' + U.btn('MY TRIP REPORT CARD', 'report', { cls: 'sm' }) : '')) : U.card(U.kick('My gate codes') + '<p class="mut sm">Close out Gate 1 to get your first gate code.</p>')) +
+    U.card(U.kick('Long backup (optional)') + '<p class="mut sm">Your work saves on this Chromebook by itself, and your gate codes bring it back anywhere. This longer code also keeps today\'s unfinished steps and your passport decorations.</p>' + U.btn(U.showBk ? 'HIDE LONG BACKUP' : 'SHOW LONG BACKUP', 'showBackup', { cls: 'sec' }) + (U.showBk ? '<textarea id="bkout" class="inp mono" rows="4" readonly>' + esc(U.bkText || 'Making your code…') + '</textarea>' + U.btn(U.bkCopied ? 'COPIED ✓' : 'COPY LONG BACKUP', 'copyBk', { cls: 'sm' }) : '') +
       '<div class="kick mt">Start over</div>' + (U.confirmReset ? '<div class="note warn">This erases the trip on this Chromebook. Your travel fund stays the same, and your codes can still bring the old trip back. Are you sure?</div>' + U.btn('YES, START OVER', 'startOver', { cls: 'sm' }) + ' ' + U.btn('KEEP MY TRIP', 'cancelReset', { cls: 'sec sm' }) : '<p class="mut sm">Only if your teacher says so.</p>' + U.btn('START OVER', 'startOver', { cls: 'sec sm' })), 'bkcard') +
     U.card(U.kick('Badges') + '<div class="badges">' + badges + '</div>') +
     U.card(U.kick('Unlocks') + '<ul class="unl">' + unl + '</ul>') +

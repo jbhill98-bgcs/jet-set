@@ -109,7 +109,7 @@ J.decodeSettings = (code) => {
 
 /* ---------- check codes ---------- */
 // 30 bits: type(4) value(22) checksum(4), masked by class salt
-J.CODE_TYPES = { 1: 'Check 1 · Fare or gas watch', 2: 'Check 2 · Getting there', 3: 'Check 3 · Lodging', 4: 'Check 4 · Activities', 5: 'Check 5 · One day of meals', 6: 'Check 6 · Required costs', 7: 'Part 1 receipt', 8: 'Part 2 receipt', 9: 'Part 3 receipt', 10: 'Part 4 receipt', 11: 'Part 5 receipt', 12: 'Final · percent spent', 13: 'Part code (no spending)' };
+J.CODE_TYPES = { 1: 'Check 1 · Fare or gas watch', 2: 'Check 2 · Getting there', 3: 'Check 3 · Lodging', 4: 'Check 4 · Activities', 5: 'Check 5 · One day of meals', 6: 'Check 6 · Required costs', 7: 'Gate 1 receipt', 8: 'Gate 2 receipt', 9: 'Gate 3 receipt', 10: 'Gate 4 receipt', 11: 'Gate 5 receipt', 12: 'Final · percent spent', 13: 'Gate code (no spending)' };
 J.makeCode = (type, value, cls) => {
   const v = Math.max(0, Math.min((1 << 22) - 1, Math.round(value)));
   const chk = (J.hash(type + ':' + v) & 15);
@@ -151,7 +151,7 @@ J.readCodeFor = (code, cls, want) => {
   if (exact && want) return { err: 'slot', found: exact };
   return { err: 'nomatch' };
 };
-/* ---------- part codes: every code is exactly 24 characters ---------- */
+/* ---------- gate codes: every code is exactly 24 characters ---------- */
 // code = [order 4 bits][continues 1 bit][100 bits of saved choices][15-bit checksum], 6 groups of 4
 J.CODE_LEN = 24; J.CODE_BITS = 100;
 J.bitW = () => { const b = []; return { b, w(v, n) { for (let i = n - 1; i >= 0; i--) b.push((v >>> i) & 1); } }; };
@@ -173,7 +173,7 @@ J.codeMake = (idx, more, bits, ctx) => {
 J.chunkFmt = (c) => (c.match(/.{1,4}/g) || []).join('-');
 // pull the code letters out of whatever a student typed or pasted (labels like "Day 1:" are fine)
 J.codeTokens = (txt) => {
-  const up = String(txt || '').toUpperCase().replace(/\b(DAYS?|PARTS?|FINAL|MEALS?|PLAN|CODES?|FOOD|TRIP|MY|AND|THE)\b/g, ' ');
+  const up = String(txt || '').toUpperCase().replace(/\b(DAYS?|PARTS?|GATES?|FINAL|MEALS?|PLAN|CODES?|FOOD|TRIP|MY|AND|THE)\b/g, ' ');
   const toks = up.split(/[^A-Z0-9]+/).filter((t) => t.length >= 3);
   const bad = toks.some((t) => /[IO01]/.test(t));
   return { raw: toks.filter((t) => !/[IO01]/.test(t)).join(''), bad };
@@ -414,8 +414,10 @@ J.restos = (s) => {
   const l = J.lodge(s);
   if (l && l.allInc) list.push({ i: 10, name: 'At your all-inclusive', kind: 'inc', local: 0, usd: 0, tip: false, meals: [0, 1, 2], free: true });
   if (l && !t.cruise && J.hasKitchen(l)) { const local = niceLocal(q * 0.5, t); list.push({ i: 11, name: 'Cook at your rental (groceries)', kind: 'cook', local, usd: t.cur === 'USD' ? local : r2(local * t.fx), tip: false, meals: [0, 1, 2], free: false }); }
+  if (t.cur !== 'USD') list.forEach((r) => { r.native = r.local; r.local = r.usd; }); // menus are in dollars; Check 5 converts the day's bill at the end
   return list;
 };
+J.foodCur = (t) => t.cur === 'USD' ? t : { cur: 'USD', sym: '$', whole: false, fx: 1, food: t.food };
 J.KIND_LABEL = { bfast: 'Breakfast spot', quick: 'Quick bite', sit: 'Sit-down', fancy: 'Fancy', inc: 'Included', cook: 'Kitchen' };
 J.hasKitchen = (l) => l.kind === 'Rental' || /kitchen/i.test(l.tradeoff + ' ' + l.fees);
 J.roundLocal = (v, t) => t.whole && t.cur !== 'USD' ? Math.round(Number(v.toFixed(6))) : r2(v);
@@ -424,18 +426,17 @@ J.dayFood = (s, d) => {
   const t = J.trip(s); const R = J.restos(s); const slots = (s.food && s.food.slots) || [];
   let sub = 0, sit = 0;
   for (let m = 0; m < 3; m++) { const v = slots[d * 3 + m]; if (v === '' || v == null) continue; const r = J.restoAt(R, v); if (!r) continue; sub += r.local * 2; if (r.tip) sit += r.local * 2; }
-  sub = J.roundLocal(sub, t); sit = J.roundLocal(sit, t);
-  const tax = J.roundLocal(sub * t.food.tax, t); const tip = J.roundLocal(sit * t.food.tip, t);
-  const total = J.roundLocal(sub + tax + tip, t);
-  return { sub, sit, tax, tip, total, usd: t.cur === 'USD' ? total : r2(total * t.fx) };
+  sub = r2(sub); sit = r2(sit);
+  const tax = r2(sub * t.food.tax); const tip = r2(sit * t.food.tip);
+  const total = r2(sub + tax + tip);
+  return { sub, sit, tax, tip, total, usd: total, nat: t.cur === 'USD' ? total : Number((total / t.fx).toFixed(t.whole ? 0 : 2)) };
 };
 J.restoAt = (R, v) => (v === '' || v == null) ? null : R.find((r) => r.i === Number(v)) || null;
 J.dayFilled = (s, d) => [0, 1, 2].every((m) => { const v = s.food && s.food.slots[d * 3 + m]; return v !== '' && v != null; });
 J.foodTotal = (s) => {
   if (!s.food) return 0;
   const t = J.trip(s); let loc = 0; for (let d = 0; d < 7; d++) if (J.dayFilled(s, d)) loc += J.dayFood(s, d).total;
-  const usd = t.cur === 'USD' ? r2(loc) : r2(J.roundLocal(loc, t) * t.fx);
-  return r2(usd + (s.food.snack || 0) * 14);
+  return r2(r2(loc) + (s.food.snack || 0) * 14);
 };
 J.minFoodUsd = (s) => { const t = J.trip(s); const R = J.restos(s); if (!t || !R.length) return 0; let day = 0; for (let m = 0; m < 3; m++) day += Math.min(...R.filter((r) => r.meals.includes(m)).map((r) => r.usd)); return r2(day * 2 * 7 * (1 + t.food.tax)); };
 J.foodDayOk = (s, d) => !!(s.food && s.food.ok && s.food.ok[d]);

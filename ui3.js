@@ -21,7 +21,7 @@ U.stamps = () => {
   const short = t && ART.BADGES[t.id] ? ART.BADGES[t.id][0].split(/[·&,(]/)[0].trim() : (t ? t.name.split(' ')[0].toUpperCase() : '');
   if (J.unlocked(s, 'tripset') && t) out.push(['rect', '#1F4E8C', short, 'JET SET · 2 TRAVELERS']);
   if (J.unlocked(s, 'stk2')) { const o = J.opt(s); out.push(['hex', '#3B4A6B', 'CMH', o && o.mode === 'Drive' ? 'ROAD TRIP · OHIO' : 'COLUMBUS · OHIO']); }
-  s.closedDays.slice().sort((x, y) => x - y).forEach((d) => out.push(['circle', d % 2 ? '#1F4E8C' : '#8F1F12', 'PART ' + (d + 1), 'PAID']));
+  s.closedDays.slice().sort((x, y) => x - y).forEach((d) => out.push(['circle', d % 2 ? '#1F4E8C' : '#8F1F12', 'GATE ' + (d + 1), 'PAID']));
   if (J.unlocked(s, 'stk4')) out.push(['ticket', '#6B4A9C', 'ACTIVITY', 'ADMISSION']);
   if (J.unlocked(s, 'copper')) out.push(['banner', '#8F1F12', 'BON VOYAGE', 'JET SET']);
   if (s.finalDone) out.push(['oval', '#1E6B34', 'ARRIVED', st ? st.name.toUpperCase() : 'JET SET']);
@@ -48,7 +48,7 @@ U.passport = () => {
     '<div class="stkbar"><label class="tog"><input type="checkbox" data-in="snap"' + (P.snap ? ' checked' : '') + '> Snap stickers into place</label>' + sel + '</div>' +
     U.card(U.kick('Sticker tray · tap to add, then drag') + '<div class="trayw">' + tray + '</div>') + '<p class="mut sm">Stamps land on the left page as you finish parts of your trip.</p></section>' +
     '<aside class="side">' + U.card(U.kick('Leather') + '<div class="czg">' + coverOpts + '</div>') + U.card(U.kick('Foil') + '<div class="czg">' + foilOpts + '</div>') + U.card(U.kick('Emblem') + embOpts) +
-    U.card(U.kick('Printable book') + '<p>Fill in your folded passport book as you go: your work for each check, each part\'s receipt and part code, and your stamps.</p>') + '</aside></main>';
+    U.card(U.kick('Printable book') + '<p>Fill in your folded passport book as you go: your work for each check, each gate\'s receipt and gate code, and your stamps.</p>') + '</aside></main>';
 };
 U.initPassport = () => {
   const sp = document.getElementById('spread'); if (!sp) return; const wr = document.getElementById('spreadw'); const fit = () => { const sc = Math.min(1, wr.clientWidth / 900); sp.style.transform = 'scale(' + sc + ')'; wr.style.height = (560 * sc) + 'px'; }; fit(); if (!U._fitBound) { U._fitBound = true; window.addEventListener('resize', () => { const w = document.getElementById('spreadw'); if (w) U.initPassportFit(); }); } U.initPassportFit = fit;
@@ -96,7 +96,7 @@ U.studentDetail = (st, flag, opt) => {
   ];
   const ck = [1, 2, 3, 4, 5, 6].map((i) => { const c = st.checks[i]; return '<tr><td>Check ' + i + '</td><td>' + CK_NAMES[i] + '</td><td>' + (c && c.done ? (A[i] != null ? m$(A[i]) : '✓') : '—') + '</td><td>' + (c ? (c.done ? (c.tries + 1) + ' tr' + (c.tries ? 'ies' : 'y') : c.tries + ' misses') : '—') + '</td><td class="mut">' + (c && c.wrong && c.wrong.length ? esc(c.wrong.join(' · ')) : '') + '</td></tr>'; }).join('');
   const rc = p.map((_, d) => { const c = st.closes[d]; const closed = st.closedDays.includes(d) && c && c.done; const spend = J.dayHasSpending(st, d);
-    return '<tr><td>' + (d === last ? 'Final · left over' : 'Part ' + (d + 1) + ' receipt') + '</td><td>' + (closed ? (d === last ? m$(J.balance(st)) : (spend ? m$(J.endBalance(st, d)) : 'no spending')) : '—') + '</td><td>' + (closed ? (c.tries + 1) + ' tr' + (c.tries ? 'ies' : 'y') : '—') + '</td></tr>'; }).join('') +
+    return '<tr><td>' + (d === last ? 'Final · left over' : 'Gate ' + (d + 1) + ' receipt') + '</td><td>' + (closed ? (d === last ? m$(J.balance(st)) : (spend ? m$(J.endBalance(st, d)) : 'no spending')) : '—') + '</td><td>' + (closed ? (c.tries + 1) + ' tr' + (c.tries ? 'ies' : 'y') : '—') + '</td></tr>'; }).join('') +
     '<tr><td>Final · percent</td><td>' + (st.closes.pct && st.closes.pct.done ? J.pctShow(J.pctSpent(st)) : '—') + '</td><td>' + (st.closes.pct && st.closes.pct.done ? (st.closes.pct.tries + 1) + ' tr' + (st.closes.pct.tries ? 'ies' : 'y') : '—') + '</td></tr>';
   const gr = U.gradeOf(st);
   return (flag || '') + '<div class="rows">' + choices.map((r) => '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>').join('') +
@@ -110,7 +110,7 @@ U.studentDetail = (st, flag, opt) => {
     '<table class="tgt"><thead><tr><th>Receipt</th><th>Amount</th><th>Tries</th></tr></thead><tbody>' + rc + '</tbody></table>' +
     (held && opt.raw ? '<div class="kick mt">Codes turned in</div>' + (() => { const good = (st.saveCodes || []).map((c) => String(c.str).replace(/[^A-Z0-9]/g, '')); const tk = J.codeTokens(opt.raw).raw.match(new RegExp('.{1,' + J.CODE_LEN + '}', 'g')) || []; let seen = false; return tk.map((x, i) => { const ok = good.includes(x); const first = !ok && !seen; if (!ok) seen = true; return '<div class="sm"><b>' + (i + 1) + (['st', 'nd', 'rd'][i] || 'th') + ' code:</b> <span class="pcode nowrap">' + esc(J.chunkFmt(x)) + '</span> ' + (ok ? '<span class="grn">✓ read</span>' : (first ? '<span class="red">✗ typo: check this one</span>' : '<span class="mut">not read yet (comes after the typo)</span>')) + '</div>'; }).join(''); })()
     : '<div class="kick mt">Codes turned in</div>' + U.codeList(st).map((x) => '<div class="sm"><b>' + esc(x[0]) + ':</b> <span class="pcode nowrap">' + x[1].map(J.chunkFmt).join(' · ') + '</span></div>').join('')) +
-    (st.restored ? '<p class="mut sm">Wrong answers only show when you paste a student\'s long backup code. Part codes keep tries, not the wrong answers.</p>' : '');
+    (st.restored ? '<p class="mut sm">Wrong answers only show when you paste a student\'s long backup code. Gate codes keep tries, not the wrong answers.</p>' : '');
 };
 /* ---------- Trip Report Card: one printable page a student turns in ---------- */
 U.report = () => {
@@ -118,7 +118,7 @@ U.report = () => {
   const xp = J.xp(st); const stat = J.status(xp.total); const p = J.plan(st.settings.days); const last = p.length - 1; const A = U.checkAnswers(st);
   const tri = (c) => c ? (c.tries + 1) + ' tr' + (c.tries ? 'ies' : 'y') : '—';
   const ck = [1, 2, 3, 4, 5, 6].map((i) => '<tr><td>Check ' + i + '</td><td>' + CK_NAMES[i] + '</td><td>' + (A[i] != null ? m$(A[i]) : '✓') + '</td><td>' + tri(st.checks[i]) + '</td></tr>').join('');
-  const rc = p.map((_, d) => d === last ? '' : '<tr><td>Part ' + (d + 1) + '</td><td>' + (J.dayHasSpending(st, d) ? m$(J.endBalance(st, d)) : 'no spending') + '</td><td>' + (J.dayHasSpending(st, d) ? tri(st.closes[d]) : (st.closedDays.includes(d) ? 'closed' : '—')) + '</td></tr>').join('') +
+  const rc = p.map((_, d) => d === last ? '' : '<tr><td>Gate ' + (d + 1) + '</td><td>' + (J.dayHasSpending(st, d) ? m$(J.endBalance(st, d)) : 'no spending') + '</td><td>' + (J.dayHasSpending(st, d) ? tri(st.closes[d]) : (st.closedDays.includes(d) ? 'closed' : '—')) + '</td></tr>').join('') +
     '<tr><td>Final · left over</td><td>' + m$(J.balance(st)) + '</td><td>' + tri(st.closes[last]) + '</td></tr><tr><td>Final · percent spent</td><td>' + J.pctShow(J.pctSpent(st)) + '</td><td>' + tri(st.closes.pct) + '</td></tr>' +
     '<tr><td>Bonus · weeks of saving $40</td><td>' + (st.bonus && st.bonus.ok ? esc(st.bonus.a) + ' weeks ✓' : 'skipped') + '</td><td></td></tr>';
   const codes = U.codeList(st).map((x) => '<tr><td>' + esc(x[0]) + '</td><td class="rcodes">' + x[1].map((c) => '<div>' + J.chunkFmt(c) + '</div>').join('') + '</td></tr>').join('');
@@ -149,7 +149,7 @@ U.parseRoster = (txt, cls) => {
   tsvRows(txt).forEach((f0, n) => {
     let f = f0.map((x) => x.trim()).filter(Boolean); if (!f.length) return;
     if (f.length === 1 && !isCodeField(f[0]) && /,/.test(f[0])) f = f[0].split(',').map((x) => x.trim()).filter(Boolean);
-    const isName = (x) => /[A-Za-z]/.test(x) && !/\d+\/\d+/.test(x) && !/@/.test(x) && !isCodeField(x) && !/^(timestamp|name|(?:day|part) codes?|codes?|email|score)$/i.test(x);
+    const isName = (x) => /[A-Za-z]/.test(x) && !/\d+\/\d+/.test(x) && !/@/.test(x) && !isCodeField(x) && !/^(timestamp|name|(?:day|part|gate) codes?|codes?|email|score)$/i.test(x);
     const codeF = f.filter(isCodeField); const name = f.find(isName);
     if (!codeF.length && !name) return; // header or blank line
     if (!codeF.length && name) { out.push({ name, res: { err: 'empty', sps: 0 }, line: n + 1, key: nameKey(name) }); return; }
@@ -186,7 +186,7 @@ U.teacher = () => {
         return '<tr class="rrow' + (tr.open[k] ? ' on' : '') + '" data-a="trOpen" data-arg="' + esc(k) + '" tabindex="0" title="Click to open or close"><td><b>' + esc(r.name) + '</b>' + (r.res.fixed && !r.res.err ? '<div class="mut sm">A look-alike letter was fixed</div>' : '') + (r.res.err ? '<div class="red sm">⚠ ' + esc(U.codeErrText(r.res).replace(/^Some of your trip came back\. /, '').replace(/^Your /, 'The ').replace(/ Check it letter by letter\.$/, '')) + '</div>' : '') + '</td><td>' + cl + '</td><td>' + esc(J.trip(st) ? J.trip(st).name : '—') + '</td><td>' + U.progressTxt(st) + '</td><td>' + xp.total + (st.finalDone && ss ? ' · ' + ss.name.split(' ')[0] : '') + '</td><td>' + (st.finalDone ? m$(J.balance(st)) + ' · ' + J.pctShow(J.pctSpent(st)) : '—') + '</td><td>' + (r.res.err ? '<span class="red sm" title="Grade held until the code is fixed">check code</span>' : '<b>' + g.g + '</b> <span class="mut">(' + g.a + ')</span>') + '</td></tr>' +
           (tr.open[k] ? '<tr class="rdet"><td colspan="7">' + (r.res.err ? '<div class="note warn">' + esc(r.name) + '\'s ' + esc(U.codeErrText(r.res).replace(/^Your /, '').replace(/^Some of your trip came back\. /, '')) + ' Their trip is shown up to that code, and the grade is held.</div>' : '') + U.studentDetail(st, U.flagFor(r.res, tr.cls), { held: !!r.res.err, raw: r.codes }) + '</td></tr>' : '');
       }).join('') + '</tbody></table><p class="mut sm">Grade = the manual\'s 100-point split, from the codes. The number in parentheses is the optional accuracy version. A code with a typo shows <b>check code</b> until the student fixes it. Work shown in the passport book is still yours to judge.</p>'
-      : '<div class="note warn">No part codes found. Paste the Name and Part codes columns: each student\'s name, then their codes.</div>';
+      : '<div class="note warn">No gate codes found. Paste the Name and Gate codes columns: each student\'s name, then their codes.</div>';
   }
   let one = '';
   if (U.t1Busy) one = '<p class="mut">Reading…</p>';
@@ -196,18 +196,18 @@ U.teacher = () => {
     U.card(U.kick('1 · Make a class link') + '<div class="tform"><label><input type="checkbox" data-in="tf" data-key="simple"' + (f.simple ? ' checked' : '') + '> Simplified mode</label><label><input type="checkbox" data-in="tf" data-key="fixed"' + (f.fixed ? ' checked' : '') + '> Everyone gets $5,000</label><label>Class code <input class="inp" data-in="tf" data-key="cls" value="' + esc(f.cls) + '" maxlength="8" placeholder="e.g. P1"></label></div>' +
       '<div id="tlinkw"' + (clsOk ? '' : ' hidden') + '><p class="mut sm">Students who open this link get these settings, saved the moment they open it. For simplified students, use the <b>same class code</b> with Simplified mode on: they grade in the same roster, and their row says "simplified".</p><p class="sm"><b id="tlinkdesc">' + esc(U.linkDesc(f)) + '</b></p><textarea id="tlink" class="inp mono" rows="2" readonly>' + esc(link) + '</textarea>' + U.btn('COPY LINK', 'tcopy', { arg: 'tlink', cls: 'sm' }) + '</div>' +
       '<div id="tnolink" class="note warn"' + (clsOk ? ' hidden' : '') + '>Type your class code (letters and numbers, up to 8), like P1 or PERIOD2. JETSET can\'t be used: it\'s the practice class students land in without a link.</div>') +
-    U.card(U.kick('2 · Grade a class') + '<p class="mut sm">Collect part codes in a Google Form or a Canvas assignment, then copy the <b>Name</b> and <b>Part codes</b> columns and paste them here. Codes can sit on one line or several, in any order. Each submission holds every code so far, so the newest one is enough.</p>' +
+    U.card(U.kick('2 · Grade a class') + '<p class="mut sm">Collect gate codes in a Google Form or a Canvas assignment, then copy the <b>Name</b> and <b>Gate codes</b> columns and paste them here. Codes can sit on one line or several, in any order. Each submission holds every code so far, so the newest one is enough.</p>' +
       '<div class="tform"><label>Class code <input class="inp" id="trcls" data-in="trcls" value="' + esc(tr.cls) + '" maxlength="8" placeholder="e.g. P1"></label></div><textarea class="inp mono" rows="6" id="trtxt" data-in="trtxt" placeholder="Ava M.	K7QM-3XRA-9PTB-…">' + esc(tr.txt) + '</textarea>' + U.btn('SHOW CLASS', 'trGo') + (tr.err ? '<div class="note warn">' + esc(tr.err) + '</div>' : '') + roster) +
-    U.card(U.kick('3 · Look at one student') + '<p class="mut sm">Paste one student\'s part codes (or their long backup code from My Terminal), then press SHOW.</p><textarea class="inp mono" rows="3" id="t1txt" data-in="t1txt">' + esc(U.t1Txt || '') + '</textarea><div class="tform"><label>Class code <input class="inp" id="t1cls" data-in="t1cls" value="' + esc(U.t1Cls || '') + '" maxlength="8" placeholder="e.g. P1"></label>' + U.btn('SHOW', 't1Go') + '</div>' + one) +
+    U.card(U.kick('3 · Look at one student') + '<p class="mut sm">Paste one student\'s gate codes (or their long backup code from My Terminal), then press SHOW.</p><textarea class="inp mono" rows="3" id="t1txt" data-in="t1txt">' + esc(U.t1Txt || '') + '</textarea><div class="tform"><label>Class code <input class="inp" id="t1cls" data-in="t1cls" value="' + esc(U.t1Cls || '') + '" maxlength="8" placeholder="e.g. P1"></label>' + U.btn('SHOW', 't1Go') + '</div>' + one) +
     '</section><aside class="side">' + U.card(U.kick('XP and status') + '<p>Steps 400 · math checks 360 · receipts 120 · smart choices 120.</p><p>Bronze 600 · Silver 750 · Gold 900 · Platinum 975.</p><p class="mut sm">Checks are worth 60 XP on the first try, 45 on the second, 30 on the third and 20 after that. A hint shows after every miss. Hints never give the final answer.</p>') +
-    U.card(U.kick('Part codes') + '<p class="mut sm">Each closed part gives a student one code of 24 letters and numbers. The last part gives two: a meal-plan code and a final code. Together, a student\'s codes rebuild their whole trip, on another Chromebook or here for grading. A code with a typo says which code to check.</p>') + '</aside></main>';
+    U.card(U.kick('Gate codes') + '<p class="mut sm">Each closed gate gives a student one code of 24 letters and numbers. The last gate gives two: a meal-plan code and a final code. Together, a student\'s codes rebuild their whole trip, on another Chromebook or here for grading. A code with a typo says which code to check.</p>') + '</aside></main>';
 };
 A.trGo = () => { const tr = U.tr; tr.txt = (document.getElementById('trtxt') || {}).value || tr.txt; tr.cls = ((document.getElementById('trcls') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); tr.err = !tr.cls ? 'Type the class code for this period first (the one in its class link).' : ''; tr.rows = tr.err ? null : U.parseRoster(tr.txt, tr.cls); tr.open = {}; U.render(); };
 A.trOpen = (el) => { const k = el.dataset.arg; const was = U.tr.open[k]; U.tr.open = {}; U.tr.open[k] = !was; U.render(); };
 A.t1Go = async () => {
   U.t1Txt = ((document.getElementById('t1txt') || {}).value || '').trim(); U.t1Cls = ((document.getElementById('t1cls') || {}).value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   U.t1Err = ''; U.t1St = null;
-  if (!U.t1Txt) { U.t1Err = 'Paste a student\'s part codes or backup code first.'; U.render(); return; }
+  if (!U.t1Txt) { U.t1Err = 'Paste a student\'s gate codes or backup code first.'; U.render(); return; }
   if (/^JS[12]-/i.test(U.t1Txt)) {
     U.t1Busy = true; U.render(); const st = await J.restoreAsync(U.t1Txt); U.t1Busy = false;
     if (!st) U.t1Err = 'That backup code isn\'t valid. It was changed or cut off: ask the student to use COPY on My Terminal.';
@@ -229,7 +229,7 @@ A.restore = async () => {
   let st = null; let note = '';
   if (/^JS[12]-/i.test(v)) { st = await J.restoreAsync(v); if (!st) note = 'That backup code isn\'t valid. It may be cut off: copy the whole code and try again.'; }
   else {
-    if (!String(nm).trim()) { U.linkNote = 'Type your name first, then your part codes.'; U.openRestore = true; U.render(); return; }
+    if (!String(nm).trim()) { U.linkNote = 'Type your name first, then your gate codes.'; U.openRestore = true; U.render(); return; }
     const res = U.fromCodes(v, { name: String(nm).trim().slice(0, 24), cls: U.S.settings.cls });
     if (!res.sps) note = U.codeErrText(res);
     else { st = res.st; note = res.err ? 'Some of your trip came back. ' + U.codeErrText(res) : ''; U.restoredMsg = 'Welcome back! Your trip is restored. ' + (st.finalDone ? 'It\'s all done.' : 'Pick up with ' + U.progressTxt(st) + '.'); }
@@ -246,7 +246,7 @@ A.startOver = () => { if (!U.confirmReset) { U.confirmReset = true; U.render(); 
 A.cancelReset = () => { U.confirmReset = false; U.render(); };
 A.copySave = async () => { const ok = await copyText('savecode'); U.saveCopied = ok; if (!ok) U.toast(['Press Ctrl+C to copy the highlighted code.'], 'warn'); U.render(); };
 A.useLink = () => { const s = S(); if (!U.pendingLink) return; s.settings = U.pendingLink; U.pendingLink = null; U.linkNote = ''; U.toast(['Switched to class ' + s.settings.cls + '.']); after(); };
-A.openStep = (el) => { const st = el.dataset.arg; if (!J.stepOpen(S(), st)) { U.toast(['Finish the earlier steps and close out the part first.']); return; } U.go('trip', st); };
+A.openStep = (el) => { const st = el.dataset.arg; if (!J.stepOpen(S(), st)) { U.toast(['Finish the earlier steps and close out the gate first.']); return; } U.go('trip', st); };
 A.openReceipt = (el) => U.go('receipt', el.dataset.arg);
 A.goHome = () => U.go('home'); A.goPassport = () => U.go('passport'); A.goDone = () => U.go('done');
 A.goTrip = () => U.go('trip');
@@ -428,7 +428,7 @@ U.boot = () => {
     if (!s.steps.scratch && !s.closedDays.length) { U.pendingLink = linkSet; U.linkNote = ''; }
     else U.linkNote = 'This Chromebook already has a trip going in class ' + s.settings.cls + '. Keep going here. Your teacher can still check your work.';
   }
-  // part codes carry a 16-bit trip number; older saves get one now (only before anything is closed)
+  // gate codes carry a 16-bit trip number; older saves get one now (only before anything is closed)
   if (s.seed > 65535 && !s.closedDays.length) { s.seed &= 0xFFFF; if (s.fw && !s.fw.booked && !s.fw.waits.length) s.fw = null; }
   if (s.settings && s.settings.ch == null) s.settings.ch = J.clsHash(s.settings.cls);
   s.saveCodes = s.saveCodes || [];
